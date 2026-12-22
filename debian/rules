@@ -4,6 +4,7 @@ SHELL = /bin/sh -e
 export DEB_BUILD_MAINT_OPTIONS = hardening=+all
 export DEB_CFLAGS_MAINT_APPEND = -g -Wall
 export DPKG_GENSYMBOLS_CHECK_LEVEL = 4
+export DEB_PYTHON_INSTALL_LAYOUT = deb
 
 # Fast version of dpkg/architecture.mk defining all vars in one go
 ifeq (${DEB_HOST_MULTIARCH},)
