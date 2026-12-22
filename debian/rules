@@ -15,6 +15,9 @@ include /usr/share/dpkg/pkg-info.mk
 V := $(if $(filter terse, ${DEB_BUILD_OPTIONS}),,1)
 WAF := PYTHONHASHSEED=1 ./buildtools/bin/waf \
 	$(patsubst parallel=%,-j%,$(filter parallel=%,${DEB_BUILD_OPTIONS}))
+# Symbol version nodes use the talloc upstream version from wscript, which can
+# differ from DEB_VERSION_UPSTREAM when a Debian revision backports a bump.
+TALLOC_UPSTREAM_VERSION := $(shell sed -n "s/^VERSION = '\([^']*\)'/\1/p" wscript)
 
 ifeq (linux,${DEB_HOST_ARCH_OS})
 ifneq (${DEB_HOST_GNU_TYPE},${DEB_BUILD_GNU_TYPE})
@@ -89,9 +92,9 @@ override_dh_makeshlibs:
 	dh_makeshlibs -plibtalloc2 -- -c4
 	for pv in ${PY3VERSIONS}; do \
 	    suff=$$(${DEB_HOST_MULTIARCH}-$$pv-config --extension-suffix | tr _ -); \
-	    SUFF=$$(echo "$${suff%.so}" | tr a-z- A-Z_)_${DEB_VERSION_UPSTREAM}; \
+	    SUFF=$$(echo "$${suff%.so}" | tr a-z- A-Z_)_${TALLOC_UPSTREAM_VERSION}; \
 	    echo "libpytalloc-util$${suff}.2 python3-talloc #MINVER#"; \
-	    echo " PYTALLOC_UTIL$${SUFF}@PYTALLOC_UTIL$${SUFF} ${DEB_VERSION_UPSTREAM}"; \
+	    echo " PYTALLOC_UTIL$${SUFF}@PYTALLOC_UTIL$${SUFF} 2.4.2-1deepin2"; \
 	    cat debian/python3-talloc.symbols.in; \
 	done > debian/python3-talloc.symbols
 	dh_makeshlibs -ppython3-talloc -X/talloc.cpython -- -c3
